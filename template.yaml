@@ -1,0 +1,22 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Study Sprint HTTP API
+Resources:
+  StudyPlan:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: nodejs24.x
+      CodeUri: src/
+      Handler: handler.handler
+      MemorySize: 128
+      Timeout: 3
+      Events:
+        GetPlan:
+          Type: HttpApi
+          Properties:
+            Path: /api/plan
+            Method: GET
+            PayloadFormatVersion: '2.0'
+Outputs:
+  SampleRequest:
+    Value: !Sub 'https://${ServerlessHttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/api/plan?minutes=60'

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study Sprint | Plan your next study session</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ed;color:#122b38;font:17px/1.5 'Segoe UI',sans-serif}main{width:min(91%,670px);margin:clamp(24px,7vh,82px) auto 30px}header,footer,.summary,form,.key{display:flex;justify-content:space-between;align-items:center;gap:14px}header,footer{font-size:14px}a{color:inherit;text-underline-offset:4px}a:hover{color:#b64523}.brand{font:600 14px Consolas,monospace;letter-spacing:.1em;display:flex;align-items:center;gap:11px}.brand:before{content:'';width:29px;height:22px;transform:skew(-17deg);background:repeating-linear-gradient(90deg,#dc5129 0 7px,transparent 7px 10px)}h1{font:normal clamp(38px,7.6vw,64px)/1.08 Georgia,serif;letter-spacing:-.055em;margin:45px 0 12px}p{margin:0;color:#445965}label{display:block;margin:28px 0 7px;font-size:15px;font-weight:600}input,button{padding:14px 17px;font:600 17px 'Segoe UI',sans-serif;border-radius:9px}input{border:1px solid #8a9998;width:100%;min-width:0;background:#fff;color:#122b38}button{background:#153545;color:white;border:1px solid #153545;cursor:pointer;flex-shrink:0}button:hover{background:#24536b}button:disabled{opacity:.65}section{border-radius:17px;background:#fff;border:1px solid #d4d9d8;padding:clamp(18px,4vw,32px);margin:25px 0 19px}.summary{align-items:baseline;flex-wrap:wrap;gap:2px 15px}.summary strong{font:normal 37px Georgia,serif;letter-spacing:-.04em}.summary span{font-size:15px;color:#445965}.rail{display:flex;gap:3px;margin:24px 0 14px;height:46px}.rail i{background:#1c6c63;min-width:3px;border-radius:4px}.rail .break,.key b:last-child:before{background:#f89662}.key{justify-content:flex-start;gap:24px;font-size:14px}.key b{font-weight:500}.key b:before{content:'';display:inline-block;margin-right:7px;width:11px;height:11px;background:#1c6c63;border-radius:3px}#detail{margin-top:21px;padding-top:16px;border-top:1px solid #ddd;font-size:16px;line-height:1.8}#error{color:#9b270c}footer{color:#445965;flex-wrap:wrap}a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #d25824;outline-offset:3px}@media(max-width:430px){form{gap:8px}button{padding:14px 10px}h1{margin-top:32px}.summary strong{font-size:32px}header,footer{font-size:13px}}
+</style>
+</head>
+<body><main>
+<header><span class="brand">STUDY SPRINT</span><a href="https://github.com/ADjayantan/aws-module-05-study-sprint">Source code ↗</a></header>
+<h1>Plan your study time.</h1>
+<p>Study for up to 25 minutes at a time. Take a 5-minute break between sessions.</p>
+<label for="minutes">Focus time in minutes (1–240)</label>
+<form><input type="number" id="minutes" name="minutes" required min="1" max="240" step="1" value="60"><button type="submit">Build plan →</button></form>
+<p id="error" role="alert"></p>
+<section hidden aria-live="polite" aria-label="Study plan">
+<div class="summary"><strong id="total"></strong><span id="counts"></span></div>
+<div class="rail" aria-hidden="true"></div><div class="key"><b>Focus</b><b>Break</b></div>
+<p id="detail"></p>
+</section>
+<footer><span>Built by Jayantan AD</span><a id="json" href="/api/plan?minutes=60">View API response ↗</a></footer>
+</main>
+<script>
+const $ = selector => document.querySelector(selector);
+const form = $('form');
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const path = '/api/plan?minutes=' + encodeURIComponent($('#minutes').value);
+  $('button').disabled = true;
+  $('#error').textContent = '';
+  try {
+    const res = await fetch(path);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    const count = data.sessions.length;
+    $('#total').textContent = data.totalMinutes + ' min total';
+    $('#counts').textContent = count + (count === 1 ? ' session' : ' sessions') + ' · ' + data.breakMinutes + ' min of breaks';
+    const rail = $('.rail');
+    rail.replaceChildren();
+    function segment(mins, kind) {
+      const el = document.createElement('i');
+      el.className = kind;
+      el.style.flex = mins + ' 1 0';
+      rail.append(el);
+    }
+    data.sessions.forEach((mins,i) => { if(i) segment(5,'break'); segment(mins,'focus'); });
+    $('#detail').textContent = data.sessions.map(n => n + ' min focus').join('  →  5 min break  →  ');
+    $('#json').href = path;
+    $('section').hidden = false;
+  } catch {
+    $('section').hidden = true;
+    $('#error').textContent = 'Couldn’t load the plan. Check your connection and try again.';
+  } finally { $('button').disabled = false; }
+});
+form.requestSubmit();
+</script></body></html>

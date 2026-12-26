@@ -1,0 +1,6 @@
+{
+  "name": "jayantan-study-sprint",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test test/handler.test.mjs" }
+}
